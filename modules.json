@@ -1,0 +1,85 @@
+{
+    "abiVersion": 1,
+    "minEngineVersion": "0.1.0",
+    "modules": [
+        {
+            "dependsOn": [],
+            "headerOnly": true,
+            "name": "sdk-headers",
+            "path": "include/gv/sdk.hpp",
+            "target": "gv::sdk",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "headerOnly": true,
+            "name": "sdk-version",
+            "path": "include/gv/sdk_version.hpp",
+            "target": "gv::sdk::version",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "sdk-headers"
+            ],
+            "headerOnly": true,
+            "name": "sdk-validation",
+            "path": "include/gv/sdk_validation.hpp",
+            "target": "gv::sdk::validation",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "headerOnly": true,
+            "name": "package-format",
+            "path": "include/gv/gvpkg.hpp",
+            "target": "gv::sdk::package",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "package-format"
+            ],
+            "headerOnly": false,
+            "name": "package-builder",
+            "path": "tools/gvpack.py",
+            "target": null,
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "sdk-headers",
+                "package-builder"
+            ],
+            "headerOnly": false,
+            "name": "templates",
+            "path": "templates/",
+            "target": null,
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "sdk-headers"
+            ],
+            "headerOnly": false,
+            "name": "examples",
+            "path": "examples/",
+            "target": null,
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "headerOnly": false,
+            "name": "docs",
+            "path": "docs/",
+            "target": null,
+            "version": "0.1.0"
+        }
+    ],
+    "packageFormatVersion": 2,
+    "releaseTagConvention": "v<sdkVersion>",
+    "sdk": "GameVerse SDK",
+    "sdkVersion": "0.1.0",
+    "tagConvention": "<module>/v<version>",
+    "versioning": "semver-per-module"
+}

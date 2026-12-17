@@ -1,0 +1,30 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/check_modules.py
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j 4 --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Template package round-trip
+        shell: bash
+        run: |
+          python tools/gvpack.py build templates/cpp-game --out /tmp/t.gvpkg
+          python tools/gvpack.py verify /tmp/t.gvpkg
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DGV_SDK_SANITIZERS=ON
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure

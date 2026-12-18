@@ -11,6 +11,15 @@ Protected platform systems (default character, movement, animation, all
 control buttons, engine internals) are not part of this SDK and cannot be
 replaced by developer code or package contents.
 
+
+> **Source of truth (cutover done):** the split `GameVerse-*` repos are
+> the source for their areas; deploy sources were repointed to them
+> (verified 2026-12-17). The main `Gameverse` repo holds only
+> docs/games/packages/scripts (pre-split tree at tag `monorepo-final`)
+> and is not the live runtime or shipping source. Local edits in this
+> checkout are not uploaded or deployed until the owner approves a
+> publish; production deployment always needs that explicit approval.
+
 ## Modules (use only what you need)
 
 Each module is versioned separately (SemVer + `<module>/v<version>` tag;
@@ -67,10 +76,11 @@ minimum engine **0.1.0**. Rules and evolution policy:
 ## Status / honest limits
 
 Extracted from the GameVerse platform/engine code (2026-12-17) into a
-standalone repo; headers and package layout are byte-compatible with the
+standalone repo; cutover is done and this split repo is the SDK source
+(see banner above); headers and package layout are byte-compatible with the
 platform builder/reader. Developer C++ currently runs through the
 platform's restricted sandbox pipeline (safe subset); full C++20 to
 restricted WASM is the target. The package signature section is reserved
 and unused in format v2.0 — authenticity comes from the server-published
-content hash/signature. No license file yet: distribution terms are the
-owner's decision.
+content hash/signature. Proprietary: see `LICENSE` (all rights reserved; changing the
+terms is the owner's decision).

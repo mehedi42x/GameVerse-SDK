@@ -3,6 +3,16 @@
 Per-module entries; tag `<module>/v<version>` (see docs/VERSIONING.md).
 
 ## Unreleased
+- Production-readiness audit (local): gvpack verify + C++ gvpkg reader
+  reject a claimed reserved signature section (flags bit0 / section
+  type 5) and unknown section types instead of verifying ok
+  unverified. In-package signature stays reserved in v2.0; authenticity
+  is the server-published Ed25519 manifest signature. Full C++20->WASM
+  toolchain remains not integrated (safe-subset bytecode + bounded
+  WASM interpreter only).
+- gvpack/new_project synced byte-identical from canonical
+  GameVerse-Tools copies (incl. runtime-capabilities fix); added
+  proprietary LICENSE; README cutover status corrected.
 
 ## v0.1.0 — 2026-12-17 (initial extraction)
 - sdk-headers/v0.1.0 — C++20 developer API, ABI v1: 35 capability-gated

@@ -36,7 +36,11 @@ Section payloads, each 8-byte aligned, zero padded between sections
   5 signature     optional, reserved: detached signature over the
                   whole-file SHA-256. Absent in v2.0; the backend's
                   published contentHash/signature remains the authenticity
-                  gate until this section is used.
+                  gate until this section is used. Readers (gvpack,
+                  C++ `gv/gvpkg.hpp`, TS `native.ts`) reject any v2.0
+                  package claiming it (flags bit0 or a type-5 section)
+                  and any unknown section type — fail closed, never
+                  "verified" with an unchecked signature.
 Trailer (40 bytes)
   32B SHA-256 of every preceding byte, then 8s "GVPKGEND"
 ```

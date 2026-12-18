@@ -104,6 +104,11 @@ int main(int argc, char** argv) {
   { auto b = good; b[8] = 3; expectRejected(b, "formatVersion 3"); }
   { auto b = good; b[b.size() - 1] = 'X'; expectRejected(b, "trailer magic"); }
   { auto b = good; b[16] = 99; expectRejected(b, "section count"); }
+  // Signature section is reserved/unverified in v2.0: claiming one
+  // (flags bit0) or carrying a type-5 section fails closed.
+  { auto b = good; b[12] |= 0b01; expectRejected(b, "signature flag"); }
+  { auto b = good; b[64 + 56] = 5; expectRejected(b, "signature section"); }
+  { auto b = good; b[64 + 56] = 99; expectRejected(b, "unknown section"); }
 
   if (argc > 1) {
     std::ifstream in(argv[1], std::ios::binary);

@@ -7,6 +7,10 @@
   packageFormatVersion / minEngineVersion in modules.json
 - gv/sdk.hpp kAbiVersion matches abiVersion; gv/gvpkg.hpp kFormatVersion
   matches packageFormatVersion
+
+Repo-specific superset of the canonical generic checker in
+GameVerse-Tools/tools/check_modules.py (CMake/header checks are
+SDK-only); keep the shared rules in sync with the canonical copy.
 """
 import json
 import pathlib

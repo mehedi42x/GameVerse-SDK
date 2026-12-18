@@ -95,6 +95,53 @@ class BuildVerifyTest(unittest.TestCase):
                     gvpack.build_package(project)
                 self.assertIn(needle, str(ctx.exception))
 
+    def test_runtime_capabilities_are_not_sdk_capabilities(self):
+        # Real scene packages declare runtime systems (entities/physics/
+        # hud/...), not SDK ABI capabilities; they must build, with the
+        # declarations carried through verbatim.
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = {"id": "demo", "title": "Demo", "version": "1.0.0",
+                        "maxPlayers": 4, "entryScene": "scene.json"}
+            scene = {"format": "3d", "version": 1, "name": "Demo",
+                     "runtime": {"capabilities": ["entities", "physics",
+                                                  "hud", "multiplayer"]}}
+            project = make_project(tmp, manifest=manifest, scene=scene)
+            data, _, _ = gvpack.build_package(project)
+            parsed = gvpack.parse_package(data)
+            self.assertTrue(parsed["ok"], parsed["errors"])
+            self.assertEqual(parsed["declarations"]["capabilities"],
+                             ["entities", "physics", "hud", "multiplayer"])
+
+    def test_claimed_signature_section_fails_closed(self):
+        # Signature section is reserved/unverified in v2.0: a package
+        # claiming one (flags bit0, or a type-5 section) must not
+        # verify ok, even with hashes recomputed by the attacker.
+        import hashlib
+        import struct
+        with tempfile.TemporaryDirectory() as tmp:
+            data, _, _ = gvpack.build_package(make_project(tmp))
+
+            def retrail(b):
+                trailer = struct.unpack_from("<Q", b, 40)[0]
+                b[trailer:trailer + 32] = hashlib.sha256(
+                    bytes(b[:trailer])).digest()
+                return bytes(b)
+
+            claimed = bytearray(data)
+            claimed[12] |= 0b01  # flags: signature section present
+            parsed = gvpack.parse_package(retrail(claimed))
+            self.assertFalse(parsed["ok"])
+            self.assertTrue(any("signature" in e
+                                for e in parsed["errors"]))
+
+            typed = bytearray(data)
+            # Section table entry 1 (declarations, type 2) -> type 5.
+            struct.pack_into("<I", typed, 64 + 56, 5)
+            parsed = gvpack.parse_package(retrail(typed))
+            self.assertFalse(parsed["ok"])
+            self.assertTrue(any("signature" in e
+                                for e in parsed["errors"]))
+
     def test_path_problem(self):
         self.assertIsNone(gvpack.path_problem("textures/wall.png"))
         for bad in ("../x.json", "/x.json", "a//b.json", "a\\b.json",
